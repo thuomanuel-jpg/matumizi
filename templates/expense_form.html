@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign up, Matumizi{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>{{title}}</h1>
+    <form method="post" class="stack" novalidate>
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+
+        <label>Amount (KES)
+            <input name="amount" inputmode="decimal" value="{{values.amount}}" placeholder="350" required autofocus>
+            {% if errors.amount %}<small class="error">{{errors.amount}}</small>{% endif %}
+        </label>
+
+        <label>Category
+            <select name="category" required>
+                <option value="" disabled {{'selected' if not values.category}}>Choose a category</option>
+                {% for name in CATEGORIES %}
+                    <option value="{{name}}" {{'selected' if values.category == name}}>{{name}}</option>
+                    {% endfor %}
+            </select>
+            {% if errors.category %}<small class="error">{{errors.spent_on}}</small>{% endif %}
+        </label>
+
+        <label>Date
+            <input name="spent_on" type="date" value="{{values.spent_on}}" max="{{today}}" required>
+            {% if errors.spent_on %}<small class="error">{{errors.spent_on}}</small>{% endif %}
+        </label>
+
+        <label>Note (optional)
+            <input name="note" maxlength="200" value="{{values.note}}" placeholder="Lunch at the stage">
+        </label>
+
+        <div class="row">
+            <button class="btn" type="submit">{{'Save changes' if editing else 'Add expense'}}</button>
+            <a class="btn ghost" href="{{url_for('dashboard')}}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Sign up, Matumizi{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <div class="month-nav">
+        <a class="step" href="{{ url_for('dashboard', month=prev_month, category=category or None) }}" aria-label="Previous month">&lsaquo;</a>
+        <h1>{{ month_label }}</h1>
+        <a class="step" href="{{ url_for('dashboard', month=next_month, category=category or None) }}" aria-label="Next month">&lsaquo;</a>      
+    </div>
+    <p class="hero-total">{{ month_total|kes }}</p>
+    <p class="hero-sub">spent this month</p>
+</section>
+
+<form class="toolbar" method="get" id="filters">
+    <label>Month
+        <input type="month" name="month" value="{{ month_value }}" onchange="this.form.submit()">
+    </label>
+    <label>Category
+        <select name="category" onchange="this.form.submit()">
+            <option value="">All categories</option>
+            {% for name in CATEGORIES %}
+                <option value="{{ name }}" {{ 'selected' if category == name }}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <noscript><button class="btn small" type="submit">Apply</button></noscript>
+    <span class="spacer"></span>
+    <a class="btn ghost small" href="{{ url_for('export_csv', month=month_value)}}">Export CSV</a>
+    <a class="btn small" href="{{ url_for('add_expense')}}">Add expense</a>
+</form>
+
+<div class="grid">
+    <section class="panel">
+        <h2>
+            {% if category %}{{ category }}: {{ shown_total|kes }}{% else %}Expenses{% endif %}
+        </h2>
+
+        {% if expenses %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr>
+                </thead>
+                <tbody>
+                {% for e in expenses %}
+                    <tr>
+                        <td>{{ e.spent_on.strftime('%d %b') }}</td>
+                        <td><span class="dot" data-color="{{ CATEGORIES.get(e.category, '#7B8794') }}"></span>{{ e.category }}</td>
+                        <td class="note">{{ e.note }}</td>
+                        <td class="num">{{ e.amount|kes }}</td>
+                        <td class="actions">
+                            <a href="{{ url_for('edit_expense', expense_id=e.id) }}">Edit</a>
+                            <form method="post" action="{{url_for('delete_expense', expense_id=e.id) }}" onsubmit="return confirm('Delete this expense?')">
+                                
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token()}}">
+                                <button class="link-button danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <p>No expenses {% if category %}in {{ category }} {% endif %}for {{ month_label }}</p>
+            <a class="btn small" href="{{ url_for('add_expense')}}">Add an expense</a>
+        </div>
+    {% endif %}
+    </section>
+
+    <aside class="panel">
+        <h2>Where it went</h2>
+        {% if breakdown %}
+            <div class="chart-box"><canvas id="breakdown" aria-label="Spending by category"></canvas> </div>
+            <ul class="legend">
+                {% for item in breakdown %}
+                <li>
+                    <span class="dot" data-color="{{ item.color }}"></span>
+                    <span class="name">{{ item.name }}</span>
+                    <span class="amt">{{ item.total|kes }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Your chart appearsheare once you add an expense.</p>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script id="chart-data" type="application/json">{{ chart|tojson }}</script>
+<script>
+    const data = JSON.parse(document.getElementById('chart-data').textContent);
+    if (data.values.length) {
+        new Chart(document.getElementById('breakdown'),{
+            type: 'doughnut',
+            data: {
+                labels: data.labels,
+                datasets: [{data: data.values, backgroundColor: data.colors, borderWidth: 2, borderColor: '#ffffff'}]
+            },
+            options:{
+                cutout: '62%',
+                plugins:{
+                    legend: {display:false},
+                    tooltip:{callbacks: {label: (c)=>` ${c.label}: KES ${c.parsed.toLocaleString()}`}}
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

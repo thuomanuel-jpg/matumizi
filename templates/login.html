@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Log in, Matumizi{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>Log in</h1>
+    <p class="lead">See Where your shillings went this month.</p>
+    <Form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Username
+            <input name="username" autocomplete="username" required autofocus>
+        </label>
+        <label>Password
+            <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit">Log in</button>
+    </Form>
+    <p class="aside">New here? <a href="{{ url_for('register')}}">Create an account</a></p>
+</section>
+{% endblock %}

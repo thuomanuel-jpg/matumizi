@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign up, Matumizi{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>Create your account</h1>
+    <p class="lead">Track matatu fares, airtime, rent and everything.</p>
+    <Form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Username
+            <input name="username" autocomplete="username" minlength="3" maxlenght="30" required autofocus>
+            <small>3-30 letters, numbers or underscores.</small>
+        </label>
+        <label>Password
+            <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <small>At least 8 characters.</small>
+        </label>
+        <button class="btn" type="submit">Create account</button>
+    </Form>
+    <p class="aside">Already have an account? <a href="{{ url_for('login')}}">Log in</a></p>
+</section>
+{% endblock %}
